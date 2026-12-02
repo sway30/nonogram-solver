@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { Formula } from "./sat.mjs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -388,7 +388,11 @@ if (import.meta.main || process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const id of readdirSync(input).sort()) {
     const result = solve(readFileSync(join(input, id, "puzzle.txt"), "utf8"));
     if (result === null) throw Error("Unsatisfiable puzzle " + id);
-    mkdirSync(join(output, id), { recursive: true });
-    writeFileSync(join(output, id, "solution.txt"), result);
+    const directory = join(output, id);
+    mkdirSync(directory, { recursive: true });
+    const solution = join(directory, "solution.txt");
+    chmodSync(directory, 0o755);
+    writeFileSync(solution, result);
+    chmodSync(solution, 0o644);
   }
 }
